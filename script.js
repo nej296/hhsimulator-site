@@ -148,51 +148,10 @@ async function registerDownload() {
   }
 }
 
-// Direct download links (Windows, Linux, and the macOS .zip fallback) navigate
-// to the release asset normally; we just record the download alongside it.
+// Direct download links navigate to the release asset normally; we just record
+// the download alongside it.
 document.querySelectorAll("a.dl-btn").forEach((btn) => {
   btn.addEventListener("click", () => { registerDownload(); });
 });
-
-// macOS: the button downloads the .dmg directly. A small "Opening it on a Mac?"
-// link reveals how to get past Gatekeeper (right-click → Open), plus a
-// zero-warning Terminal install for anyone who prefers it.
-const macToggle = document.getElementById("mac-note-toggle");
-const macHelp = document.getElementById("mac-help");
-if (macToggle && macHelp) {
-  macToggle.addEventListener("click", () => {
-    const willOpen = macHelp.hasAttribute("hidden");
-    if (willOpen) macHelp.removeAttribute("hidden");
-    else macHelp.setAttribute("hidden", "");
-    macToggle.setAttribute("aria-expanded", String(willOpen));
-    fitStage();
-  });
-}
-
-const macCopy = document.getElementById("mac-copy");
-const macCmd = document.getElementById("mac-cmd-text");
-if (macCopy && macCmd) {
-  macCopy.addEventListener("click", async () => {
-    const text = macCmd.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (_) {
-      const range = document.createRange();
-      range.selectNodeContents(macCmd);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      try { document.execCommand("copy"); } catch (e) {}
-      sel.removeAllRanges();
-    }
-    macCopy.textContent = "Copied!";
-    macCopy.classList.add("copied");
-    registerDownload();
-    setTimeout(() => {
-      macCopy.textContent = "Copy";
-      macCopy.classList.remove("copied");
-    }, 1800);
-  });
-}
 
 loadDownloadCount();
